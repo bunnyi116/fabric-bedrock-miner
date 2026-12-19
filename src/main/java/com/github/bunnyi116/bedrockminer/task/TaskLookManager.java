@@ -33,7 +33,7 @@ public class TaskLookManager {
     }
 
     public void sendPlayerLookPacket() {
-        sendLookPacket(player.getXRot(), player.getYRot());
+        sendLookPacket(player.getYRot(), player.getXRot());
     }
 
     public void sendLookPacket(Direction facing) {

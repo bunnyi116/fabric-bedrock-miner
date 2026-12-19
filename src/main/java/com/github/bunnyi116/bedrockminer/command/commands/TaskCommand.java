@@ -115,8 +115,11 @@ public class TaskCommand extends CommandBase {
                                         }
                                     }
                                     if (range != null) {
-                                        Config.getInstance().ranges.remove(range);
-                                        Config.getInstance().save();
+                                        if (Config.getInstance().ranges.remove(range)) {
+                                            Config.getInstance().save();
+                                        } else {
+                                            TaskManager.getInstance().getPendingRegionTasks().remove(range);
+                                        }
                                         MessageUtils.addMessage(Component.literal("已成功删除: " + name));
                                     }
                                     return Command.SINGLE_SUCCESS;

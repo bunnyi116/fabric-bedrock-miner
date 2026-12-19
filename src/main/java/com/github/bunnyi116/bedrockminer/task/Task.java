@@ -483,7 +483,8 @@ public class Task {
         if (executed || player == null || planItem == null) {
             return;
         }
-        this.updateStates();    // 执行前强制再确认一下条件是否充足了
+        this.currentState = TaskState.WAIT_GAME_UPDATE; // 复查未通过时不能沿用上次的 EXECUTE
+        this.updateStates();
         if (this.currentState != TaskState.EXECUTE) {
             debug("条件不充足，等待更新");
             this.currentState = TaskState.WAIT_GAME_UPDATE;
@@ -574,22 +575,6 @@ public class Task {
                 return;
             }
 
-            BlockPos pistonHeadPos = planItem.piston.pos.relative(planItem.piston.facing);
-            if (world.getBlockState(planItem.piston.pos).getBlock() instanceof PistonBaseBlock) {
-                if (!world.getBlockState(this.planItem.piston.pos).hasProperty(PistonBaseBlock.EXTENDED)
-                        && world.getBlockState(pistonHeadPos).getBlock() instanceof PistonHeadBlock) {
-                    return;
-                }
-            }
-
-
-//            if (world.getBlockState(this.planItem.piston.pos).getBlock() instanceof PistonBaseBlock) {
-//                if (world.getBlockState(this.planItem.piston.pos).get(PistonBaseBlock.FACING) != this.planItem.piston.facing) {
-//                    this.debugUpdateStates("[%s] [%s] 活塞已放置, 但放置方向不正确", this.planItem.piston.pos.toShortString(), this.planItem.piston.facing);
-//                    this.currentState = TaskState.FAIL;
-//                    return;
-//                }
-//            }
             // 底座
             if (BlockUtils.isReplaceable(world.getBlockState(this.planItem.slimeBlock.pos))) {
                 this.debugUpdateStates("[%s] [%s] 底座未放置且该位置可放置物品,设置放置状态", this.planItem.slimeBlock.pos.toShortString(), this.planItem.slimeBlock.facing);
@@ -621,12 +606,16 @@ public class Task {
 //                    this.currentState = TaskState.FAIL;
 //                }
 //            }
-            if (world.getBlockState(this.planItem.piston.pos).getBlock() instanceof PistonBaseBlock) {
-                if (world.getBlockState(this.planItem.piston.pos).hasProperty(PistonBaseBlock.EXTENDED)) {
-                    this.debugUpdateStates("[%s] [%s] 条件已充足, 准备开始尝试", this.planItem.piston.pos.toShortString(), this.planItem.piston.facing);
-                    this.currentState = TaskState.EXECUTE;
-                    return;
-                }
+            BlockState piston = world.getBlockState(planItem.piston.pos);
+            BlockState head = world.getBlockState(planItem.piston.pos.relative(planItem.piston.facing));
+            if (piston.getBlock() instanceof PistonBaseBlock
+                    && piston.getValue(PistonBaseBlock.EXTENDED)
+                    && piston.getValue(PistonBaseBlock.FACING) == planItem.piston.facing
+                    && head.getBlock() instanceof PistonHeadBlock
+                    && head.getValue(PistonHeadBlock.FACING) == planItem.piston.facing) {
+                this.debugUpdateStates("[%s] [%s] 条件已充足, 准备开始尝试", this.planItem.piston.pos.toShortString(), this.planItem.piston.facing);
+                this.currentState = TaskState.EXECUTE;
+                return;
             }
             // 无法确认状态, 独占等待更新
             this.debugUpdateStates("？？？");

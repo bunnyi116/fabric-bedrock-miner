@@ -39,7 +39,11 @@ public class TaskPlan {
     }
 
     public boolean isWorldValid() {
-        return Level.isInSpawnableBounds(piston.pos) && Level.isInSpawnableBounds(redstoneTorch.pos) && Level.isInSpawnableBounds(slimeBlock.pos);
+        Level level = BedrockMiner.level;
+        return level.isInWorldBounds(piston.pos)
+                && level.isInWorldBounds(piston.pos.relative(piston.facing))
+                && level.isInWorldBounds(redstoneTorch.pos)
+                && level.isInWorldBounds(slimeBlock.pos);
     }
 
     public boolean canInteractWithBlockAt() {
