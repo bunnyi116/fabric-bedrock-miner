@@ -256,6 +256,9 @@ public class TaskManager {
                             if (Config.getInstance().isFloorsBlacklist(blockPos)) {
                                 continue;
                             }
+                            if (activeBlockTasks.stream().anyMatch(t -> t.world == level && t.pos.equals(blockPos))) {
+                                continue;
+                            }
                             final Task task = new Task(level, block, blockPos);
                             if (!task.canInteractWithBlockAt()) {
                                 continue;
@@ -267,9 +270,7 @@ public class TaskManager {
                                 iterator2.remove();
                                 continue;
                             }
-                            if (!this.activeBlockTasks.contains(task)) {
-                                this.activeBlockTasks.add(task);
-                            }
+                            this.activeBlockTasks.add(task);
                             if (this.activeBlockTasks.size() >= Config.getInstance().limitMax) {
                                 return;
                             }
